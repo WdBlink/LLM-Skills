@@ -1,5 +1,15 @@
 version: 1
 skills:
+  - name: insightpro-nas
+    display_name: InsightPro NAS
+    name_zh: NAS 文献研究助手
+    category: Knowledge
+    version: 0.1.0
+    license: Proprietary
+    path: skills/insightpro-nas
+    description: Query a private InsightPro NAS for AI research domains, insights, problems and paper evidence, then develop research ideas and blueprints with traceable sources.
+    tagline_en: Trace NAS paper evidence from domain discovery to research ideas and executable blueprints.
+    tagline_zh: 从自建 NAS 检索研究领域、洞见与论文证据，形成可追溯的选题和研究蓝图。
   - name: autoresearch-skill-creator
     display_name: AutoResearch Skill Creator
     name_zh: AutoResearch Skill 创建器

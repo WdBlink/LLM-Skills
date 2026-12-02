@@ -30,7 +30,7 @@
 
 ## 技能列表
 
-> **26 个技能**
+> **27 个技能**
 
 | | 英文名 | 中文名 | 描述 |
 |---|---|---|---|
@@ -43,6 +43,7 @@
 | ![Open](https://img.shields.io/badge/Open-green) | [`experience-distill`](skills/experience-distill) | [任务经验提炼](skills/experience-distill) | 从任务经历提炼有证据、有边界、可供下次任务复用的经验。 |
 | ![Open](https://img.shields.io/badge/Open-green) | [`good-benchmarks`](skills/good-benchmarks) | [Benchmark 设计与审计](skills/good-benchmarks) | 先检索复用现有评测，再验收数据、脚本、得分与方法区分度，未达标返回修复。 |
 | ![Reserved](https://img.shields.io/badge/Rights_reserved-blueviolet) | [`human-understanding`](skills/human-understanding) | [结果理解与证据解释](skills/human-understanding) | 以明确主语、固定术语和分步示例解释复杂概念与结果，按需制作图解和交互页面。 |
+| ![Reserved](https://img.shields.io/badge/Rights_reserved-blueviolet) | [`insightpro-nas`](skills/insightpro-nas) | [NAS 文献研究助手](skills/insightpro-nas) | 从自建 NAS 检索研究领域、洞见与论文证据，形成可追溯的选题和研究蓝图。 |
 | ![Open](https://img.shields.io/badge/Open-green) | [`karpathy-autoresearch-adapter`](skills/karpathy-autoresearch-adapter) | [Karpathy 自动研究适配器](skills/karpathy-autoresearch-adapter) | 将现有仓库改造成以真实评价器为核心的自动研究协议项目。 |
 | ![Open](https://img.shields.io/badge/Open-green) | [`mind-map`](skills/mind-map) | [项目思维导图](skills/mind-map) | 将项目判断记录为 Obsidian 双链节点、紧凑 schema 索引、图谱中性的时间线/溯源和可交互 HTML 图谱。 |
 | ![Open](https://img.shields.io/badge/Open-green) | [`paper-deconstruction`](skills/paper-deconstruction) | [论文精读](skills/paper-deconstruction) | 用结构-故事-拆解-评价-视觉化五阶法把一篇论文精读成带配图的可视化笔记。 |
@@ -88,6 +89,7 @@ LLM-Skills/
     ├── glm-ocr-pdf2md/
     ├── good-benchmarks/
     ├── human-understanding/
+    ├── insightpro-nas/
     ├── karpathy-autoresearch-adapter/
     ├── mind-map/
     ├── ms-qwen-vl/

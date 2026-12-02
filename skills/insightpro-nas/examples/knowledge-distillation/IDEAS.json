@@ -1,0 +1,157 @@
+[
+  {
+    "title": "教师助手的类别排序能解释大容量差距下的蒸馏收益吗？",
+    "problem": {
+      "domain_id": "knowledge-distillation",
+      "entry_ids": [
+        "knowledge-distillation-P0148"
+      ],
+      "member_ids": [
+        "m54429"
+      ],
+      "supporting_papers": [
+        54429
+      ],
+      "statement": "图像分类的大教师与小学生可能产生不匹配的输出分布。助手会同时改变各概率值和每个非目标类对应的名次，使一次普通蒸馏难以判断小学生从哪种改变中受益。"
+    },
+    "mechanism": {
+      "source_domain": "knowledge-distillation",
+      "insights": [
+        {
+          "id": "knowledge-distillation-I0138",
+          "members": [
+            "m420867",
+            "m51673",
+            "m54429"
+          ]
+        },
+        {
+          "id": "knowledge-distillation-I0005",
+          "members": [
+            "m88418",
+            "m322621"
+          ]
+        },
+        {
+          "id": "knowledge-distillation-I0392",
+          "members": [
+            "m426949"
+          ]
+        }
+      ],
+      "agent_operation": "在教师与助手均判对的一张图上，保留来源模型的真类概率与排序后的全部非目标概率，再按另一个模型给非目标类排的名次重新分配。交叉两个概率谱和两个排序来源，其余图在四个条件下均使用原教师。",
+      "hypothesis": "在固定的教师、助手和训练方案下，助手排序在极小学生上有正向作用，且该作用大于中等学生。这个方向性预测尚待实验。"
+    },
+    "previous_work": [
+      {
+        "paper_id": 420867,
+        "title": "Improved Knowledge Distillation via Teacher Assistant",
+        "url": "https://pbtmcloud.cn:9445/api/v1/papers/420867",
+        "read_depth": "NAS 摘要与结构化论文卡，批量回读",
+        "source_location": "abstract、insight.works_when",
+        "entry_chain": "knowledge-distillation → I0138/m420867",
+        "overlap": "作者在视觉分类中使用中等容量的助手分段蒸馏，本题沿用该模型链及其标准训练作为参照。",
+        "difference": "作者比较助手大小与分段数。本题固定助手，只在相同的逐样本概率谱上替换非目标类别的名次。"
+      },
+      {
+        "paper_id": 88418,
+        "title": "Born Again Neural Networks",
+        "url": "https://pbtmcloud.cn:9445/api/v1/papers/88418",
+        "read_depth": "NAS 摘要与结构化论文卡，批量回读",
+        "source_location": "abstract（DKPP、CWTM）、insight.mechanism、boundaries",
+        "entry_chain": "knowledge-distillation → I0005/m88418",
+        "overlap": "同架构自蒸馏中已有对预测做置换（DKPP）以分析暗知识，也已区分置信度与错误类别关系。",
+        "difference": "本题取另一个已训练模型对同一张图给出的顺序，双向交叉教师与助手的概率谱，并预先比较两种学生容量。本轮卡片未展示 DKPP 全部实验。"
+      },
+      {
+        "paper_id": 426949,
+        "title": "Rethinking the Dark Knowledge and Kullback-Leibler Divergence Loss in Knowledge Distillation Under Capacity Mismatching",
+        "url": "https://pbtmcloud.cn:9445/api/v1/papers/426949",
+        "read_depth": "NAS 摘要与结构化论文卡，批量回读",
+        "source_location": "abstract、technique.role、observations[0]",
+        "entry_chain": "knowledge-distillation → I0392/m426949",
+        "overlap": "RCKD 已针对容量失配，把类别相对次序作为蒸馏信号，用余弦相似度对齐相对置信度矩阵。",
+        "difference": "本题保留相同的 KL 训练，改变训练目标中谁的排序得到采用，测量助手贡献。任何笼统的“显式保留排序”贡献均已被覆盖。"
+      },
+      {
+        "paper_id": 54429,
+        "title": "A Good Teacher Adapts Their Knowledge for Distillation",
+        "url": "https://pbtmcloud.cn:9445/api/v1/papers/54429",
+        "read_depth": "NAS 摘要与结构化论文卡，批量回读",
+        "source_location": "abstract、insight.mechanism、technique.role",
+        "entry_chain": "knowledge-distillation → P0148/m54429，I0138/m54429",
+        "overlap": "作者区分类间相似性与类内分布，观察到分布失配影响学习，并在蒸馏前微调教师。",
+        "difference": "本题冻结教师和助手，对同一图像交换非目标类别的名次，固定真类概率和整组概率值。AID 的类内分布与这一逐图操作定义不同。"
+      },
+      {
+        "paper_id": 51673,
+        "title": "On the Efficacy of Knowledge Distillation",
+        "url": "https://pbtmcloud.cn:9445/api/v1/papers/51673",
+        "read_depth": "NAS 摘要与结构化论文卡，批量回读",
+        "source_location": "abstract、insight.statement、boundaries",
+        "entry_chain": "knowledge-distillation → I0138/m51673",
+        "overlap": "该文报告，更大、更准确的教师有时难以模仿，其实验中的若干连续蒸馏设置无效，早停教师能缓解问题。",
+        "difference": "该结果给助手收益提供反例。本题先检验标准助手有无收益，再测试收益是否随排序互换而转移。"
+      },
+      {
+        "paper_id": 322621,
+        "title": "Efficient One Pass Self-Distillation with Zipf’s Label Smoothing",
+        "url": "https://pbtmcloud.cn:9445/api/v1/papers/322621",
+        "read_depth": "NAS 摘要与结构化论文卡，批量回读",
+        "source_location": "abstract、technique.role",
+        "entry_chain": "knowledge-distillation → I0005/m322621",
+        "overlap": "Zipf’s LS 已将排序后的概率形状与在线预测结合，用于生成自蒸馏的软监督。",
+        "difference": "本题双方都是固定的已训练模型，使用它们真实、逐图的概率谱，做双向互换及容量交互，作为机制检验。"
+      }
+    ],
+    "novelty_check": {
+      "scope": "仅在该 NAS 快照内比较，待独立核验。",
+      "search_queries": [
+        "search 'q=teacher assistant' unit=knowledge-distillation kind=problem mode=all limit=3",
+        "domains/knowledge-distillation/papers 'q=teacher assistant' limit=4",
+        "domains/knowledge-distillation/papers 'q=stronger teacher' limit=3",
+        "domains/knowledge-distillation/papers 'q=dark knowledge' limit=3",
+        "domains/knowledge-distillation/papers 'q=permutation' limit=3",
+        "domains/knowledge-distillation/papers 'q=shuffle' limit=3",
+        "search 'q=rank permutation' unit=knowledge-distillation kind=insight mode=all limit=3",
+        "domains/knowledge-distillation/papers 'q=swap' limit=3",
+        "domains/knowledge-distillation/papers 'q=Born Again' limit=3",
+        "search q=DKPP unit=knowledge-distillation kind=insight mode=all limit=3",
+        "domains/knowledge-distillation/papers 'q=label smoothing' limit=3"
+      ],
+      "closest_work": [
+        88418,
+        426949,
+        420867,
+        322621,
+        54429,
+        51673
+      ],
+      "already_done_test": "置换暗知识（88418）、容量失配时对齐类间排序（426949）、助手分段教学（420867）、按输出形状生成软标签（322621）和按容量调整教师分布（54429）均有前例。已有结果也提醒助手链可能不奏效（51673）。",
+      "remaining_contribution": "检验助手在同一图上给出的非目标类别身份排序能否在原教师的概率谱中转移一部分助手收益，并用反方向互换和两档学生容量区分数值解释。",
+      "unresolved_risks": [
+        "库内关键词会漏掉正文或附录中的同义实验，未检索外部文献或全文。",
+        "两种学生的深度与容量同时改变。",
+        "教师和助手排序可能大致相同，或助手在所选设置中没有稳定收益。"
+      ]
+    },
+    "experiment": {
+      "task": "拟用 CIFAR-100 多类分类，同一家族的 CIFAR ResNet-56 教师、ResNet-32 助手、ResNet-8 与 ResNet-20 两种学生。训练数据和权重由实验机准备。",
+      "intervention": "四格 Q_TT、Q_TA、Q_AT、Q_AA 中，首位为逐图数值来源，次位为非目标类排序来源。Q_TT 是直接 KD。Q_AA 在共同判对的视图上使用真实助手，其余视图使用教师。",
+      "controls": "比较未加掩码的标准助手链。在最小学生上另设固定随机次序的对照，用教师概率谱、相同训练预算和相同损失。",
+      "primary": "同种子记录测试集 top-1。每个容量的平均排序效应 r=[(TA−TT)+(AA−AT)]/2，其中各项是四格准确率。比较 r_8 与 r_20，并检验 r_8−r_20。",
+      "fairness": "两个输出来自同一增强视图，训练轮数、损失、初始化规则与批次顺序保持可比，实验机先跑数值恒等检查。"
+    },
+    "failure_conditions": [
+      "未加掩码的标准助手在大差距组没有收益时，该设置无法支持对助手收益的解释。",
+      "若 r_8 或 r_8−r_20 的配对区间上界不大于零，否定相应的方向预测。跨零保留不确定性。",
+      "若更换排序几乎不改变软目标，实验缺少干预强度。若固定随机次序能复现助手排序的优势，不能将优势归因于助手提供的具体类关系。"
+    ],
+    "scientific_potential": {
+      "independent_contribution": "以一个不增加学生参数的逐图干预检验助手在传达什么，给出与容量差距相关且可反驳的预测。",
+      "strongest_evidence": "助手方法有支持与反例，且已有研究单独操纵或对齐类别关系，提供了强对照。",
+      "weakest_link": "没有已读材料证明助手排序更适合极小学生，而且单个教师与助手可能几乎不改变相关概率。",
+      "conditions": "先确认干预有效、助手存在可测的收益，再用配对种子估计绝对效应及容量交互，结论只适用于所测架构、掩码和数据。"
+    }
+  }
+]
