@@ -1,0 +1,7 @@
+
+
+Concrete inputs for this round: /work/original_idea.json is the selected original card and must not be modified; /work/research_record.json is an explicit evidence index extracted from the real outputs of earlier stages. The complete source directory is /work/evidence/index.json and the search log is /work/evidence/SEARCH_LOG.md; read these read-only files as needed, without rereading everything.
+No unsaved thinking process of the original author is available here; any argumentative bridge that was not recorded historically must be labelled as a writing-stage addition.
+Do not call sub-agents and do not swap the card. Write only the deliverable and any necessary new retrieval material in /work/out.
+You must write /work/out/RESEARCH_BLUEPRINT.json, a JSON object with the fields: title; sections (nine objects, each with number from 1..9 and content as coherent English prose, at least 80 characters per section); sources (the sources actually used, each with path as a relative path under /work, reading_depth, used_for); writer_additions (array of strings); unresolved (array of strings); core_mechanism_status (preserved / uncertain / needs_revision).
+Sources may be original_idea.json, research_record.json, real files in evidence/, or new retrieval evidence added in out/; do not describe literature you have not read as read in full. The nine-section scientific content requirements above still apply. The system will keep the original card and render the English Research Blueprint; you do not need to rewrite the original card yourself.

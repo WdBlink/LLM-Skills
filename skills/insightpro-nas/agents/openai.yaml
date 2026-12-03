@@ -1,4 +1,4 @@
 interface:
   display_name: "InsightPro 研究助手"
-  short_description: "通过自建知识库匹配研究领域、追溯论文证据，并形成选题和研究蓝图"
+  short_description: "用 NAS 或官方 Demo 查证研究选题，验收原卡并生成配对蓝图"
   default_prompt: "使用 $insightpro-nas 调查知识蒸馏中的师生容量差距，给出论文来源和一个可证伪的研究选题。"

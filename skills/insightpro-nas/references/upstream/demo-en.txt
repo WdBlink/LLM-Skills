@@ -1,0 +1,168 @@
+Before you start, set up two helper scripts in the current folder (public endpoints only, Python standard library only, no API key):
+  mkdir -p tools out
+  curl -fsSL -o tools/web_search.py https://raw.githubusercontent.com/Einsia/InsightPro/main/tools/web_search.py
+  curl -fsSL -o tools/library_client.py https://raw.githubusercontent.com/Einsia/InsightPro/main/tools/library_client.py
+The tools/web_search.py and tools/library_client.py commands below refer to these two files. If the download fails, call the same public sources and the InsightPro API directly with curl or Python as described in the appendix, and note this in SEARCH_LOG.md.
+
+You are an independent researcher. This round is single-agent research idea generation: explore on your own and submit the one new research idea most worth developing into a paper (Top1).
+Do not call subagents. You may compare, develop and discard several candidates yourself; in the end, deliver only the single best complete idea, chosen independently by you. The current date is 2026-12-02; literature search has no separate historical cutoff.
+Research question: see "The user's research question" at the end. No research domain is given in advance: starting from that question, use InsightPro's semantic domain search (GET https://insightpro-api.einsia.ai/api/v1/domains/search?q=<the question in plain words>&limit=10) to find the most relevant domains, read the details and representative problems and insights of the top few, then choose one main domain (if the question spans several, use the others as cross-domain sources). If that endpoint is unavailable, search domains by name with GET https://insightpro-api.einsia.ai/api/v1/domains?q=<keywords> instead. Record the queries, the candidate domains and the reason for your choice in SEARCH_LOG.md. Below, "this domain" means the main domain you chose.
+Domain goal: around the user's question and the domain you chose, choose on your own a specific problem and technical approach worth studying, propose and develop research candidates, and finally select the one idea with the greatest research value.
+
+Complete this round's work in the 8 steps below. Along the way you may compare, develop and discard several candidates yourself; steps 3–5 may go back and forth over several rounds.
+Web search for prior work is a required step, not an option. InsightPro covers only part of the conference literature; the work closest to your idea is often a recent preprint, workshop or journal paper outside the library, or the same thing done in another discipline under different terms. Searching only InsightPro or relying on memory cannot establish novelty. Web search happens at three points (steps 2, 4 and 6), and all three are required. Finding no hits does not prove novelty. Record search failures, rate limits and unavailable sources honestly; do not treat them as "checked, no overlap".
+The usage of the web tools and the InsightPro API is in "Appendix: tools and resources" near the end; the shared scientific task comes last.
+
+## 1. Understand the task, the material and the requirements
+
+We have organized the AI papers of the past ten years into the InsightPro paper library, arranged by research domain. From each domain's papers we have distilled shared insights and problems: insights cover mechanisms, regularities and transferable understanding revealed by existing research, together with the conditions under which they hold; problems cover the important issues, bottlenecks and open challenges that recur in the domain. These entries are entry points for exploring a domain and can be traced back to their source papers.
+
+The information condition for this round is the InsightPro API plus public web access; complete domain material is not injected in advance. Following this round's task, search for and read the relevant problems, insights and sources on your own. You may obtain more domain material as your research requires, but you are not required to go through one or more whole domains before you may start forming ideas. The library's distillations reflect existing literature: they do not mean every historical problem is still unsolved, nor that an insight can be taken directly as your new contribution; judge them against related work.
+
+Every new idea must aim to solve at least one core problem of this domain. Propose a concrete approach, and explain why the problem matters, what the key obstacle in existing methods is, and how your proposal acts on that obstacle. A grounded solution is required; it does not have to be proven by experiments at the generation stage. You may start from a problem and look for useful insights, or start from an insight and discover a new path to a core problem of this domain.
+
+Notes on this run and its output: this task uses five mutually isolated complete research runs, each of which keeps only its Top1. So "keep five ideas in the end" in the shared task refers to the group-level delivery the runner assembles from the five runs; you are not required to generate five in this run, and this run's IDEAS.json must contain exactly one. You may not read other rounds, other methods, old ideas or judges' scores, and you do not rewrite your work based on other rounds' outputs.
+Do not access private local paper databases, ideas from old experiments or other sessions; this workspace does not provide them.
+
+## 2. Opening survey (before calling InsightPro; web search 1 of 3, required)
+
+First get a picture of the domain's current state on the web, then enter the paper library. Run at least four query groups, meeting these conditions:
+- at least two on arXiv sorted newest first (--sort date), looking at preprints from the last 6–12 months;
+- at least one for recent surveys, benchmarks or field reports;
+- at least two public sources covered, for example arXiv and OpenAlex.
+Note the strongest recent methods, the open problems under discussion, and the problems that recent work already claims to have solved, in the "Opening survey" section of SEARCH_LOG.md. This round is for learning the frontier and for judging, while reading the library, which problems are out of date; it is not for picking a ready-made idea off the web and rewriting it. The final idea must still rest on problems and insights from InsightPro, and its prior work is checked in steps 4 and 6.
+
+## 3. Explore problems and insights with InsightPro
+
+Actually use the API to investigate similar entries and source papers. paper_count is the number of supporting papers, not an external citation count.
+
+Insights may come from this domain or from any other domain. Crossing domains is encouraged, and so is exploring over several rounds on your own initiative to find more useful insights. When you find that insights or problems from another domain matter for the current problem, search for and read the relevant entries and papers as needed, understand their mechanisms, premises and problem background, and then judge whether a valuable crossover can be formed; there is no prerequisite of reading a whole domain first. You choose which domains to cross; no candidate subdomains or required directions are preset.
+
+When you think you need to verify an insight's meaning, conditions of applicability or existing evidence, you can search for and read the papers linked to it directly, or search for other related work by mechanism and problem. When necessary, follow the source papers on to neighbouring work. Distinguish what you have actually read from your own inferences; a paper ID listed in an entry does not mean you have read the full paper.
+
+Besides the domain material, we provide six common ways of forming research ideas (G01–G06 below). While generating, use these rules as a reference for exploring the library, finding mechanistic connections and constructing research proposals; they may be combined, redirected or gone beyond, and they are not a checklist to complete in order. The point of exploration is to find a new path that can solve a core problem of this domain, not to assemble an example for some rule.
+
+Use the following six research approaches as references for exploring the library, finding insights and forming ideas:
+- G01 — A+B combination and complementary mechanisms: start from an important problem and look for mechanisms that together remove the obstacle; explain why A and B are complementary, how they interact, and what independent value the combination might bring. Existing components can form a new contribution; merely "no one has put A and B together yet" is not enough to establish novelty.
+- G02 — Cross-domain transfer: look for structural connections between methods, mechanisms or understanding from other domains and the current problem; explain why it works in its original domain, which premises still hold here and which need adapting. The value of a transfer depends on the capability or understanding it adds, not on how much is changed.
+- G03 — Rethinking default premises: re-examine assumptions, problem definitions or explanations that the domain accepts by default, investigate their grounds and the limits of where they apply, and consider what new methods, predictions or understanding appear when a premise is relaxed, replaced or corrected. The conclusion does not have to overturn prior work.
+- G04 — Diagnosis, re-measurement and re-attribution: start from anomalies, contradictory evidence or unexplained regularities, look for the factors that actually matter, propose measurements or controls that can tell competing explanations apart, and consider the improvements that follow. Both positive and negative results can be valuable; what matters is answering an important question and adding understanding.
+- G05 — Extending capabilities and boundaries of applicability: examine whether an existing method's unit of operation, adaptive quantity, representation or range of theoretical validity can be extended; explain what limits the original boundary, how to cross it, and what new capability might be gained. Choose the constructions the problem needs, not limited to tuning one parameter or making a minimal change.
+- G06 — Free exploration: start directly from the problem in this domain most worth solving or from an unexplained fact, and propose constructions outside the approaches above on your own; you may also combine several approaches. You do not need to show that the other rules do not apply, but you must still state real grounds, the substantive contribution and testable predictions.
+
+These are exploratory perspectives to help open up your thinking; they may be combined, redirected or gone beyond. They are not a procedure that must be completed in order, and the final idea does not need to cover all of them. Make the final choice by weighing together the value of the problem, the potential contribution, the concrete mechanism, the grounds and the novelty; there are no quotas for type or degree of risk.
+
+## 4. Cross-check InsightPro entries against public information (after calling InsightPro, before writing the complete idea; web search 2 of 3, required)
+
+After choosing the core problem and the insights you plan to borrow, and before writing out the complete mechanism, check each of them on the web. The library's problems, insights and source papers distil the literature available when they were collected; they may be out of date, and they cover only part of the conference literature. Every entry you plan to rely on must be compared with the latest public information on the web before the complete mechanism takes shape, rather than only being confirmed within the library:
+- Core problem: search the web with its key phrasing and obstacle (at least one arXiv query sorted newest first) and judge whether recent work has solved it or advanced it substantially. If it is already solved, change the problem, or redirect the idea at the obstacle that still remains.
+- Borrowed insights: read their supporting papers and follow the citations to those papers forward (tools/web_search.py citing), to see whether later work confirmed, qualified or overturned each insight, especially its conditions of applicability.
+- Neighbouring papers returned by InsightPro: for the few most relevant to your idea, follow citations forward and search their core claims sorted newest first to find later work outside the library, then judge what your idea still adds relative to that later work.
+- The direction you are forming: combine the chosen problem, the insights you plan to borrow and your current picture of the mechanism into queries (the problem's phrasing plus mechanism keywords, and also the phrasing of neighbouring fields), to see whether someone has recently worked in this direction and what the strongest recent approach is; then decide whether to continue, narrow or change direction.
+For each comparison, write down what the library says, what you found on the web, whether the two agree, and what you changed as a result. When they disagree, go by the original source you actually read, and give your reasons.
+When comparing candidates, beyond the item-by-item checks, use at least three further distinct query groups in at least two public sources to investigate similar mechanisms, existing combinations and the strongest baselines, and actually read the most relevant sources. If you find that the direction has been done or the problem has been solved, narrow or change direction at this step rather than waiting for the final search in step 6.
+
+## 5. Form and develop the complete idea
+
+Bold but grounded attempts are encouraged. Seriously develop ideas that, if they hold, could bring an important new capability, method or understanding; do not choose only the safest, easiest-to-implement or easiest-to-write-up small improvement. Grounds can come from real literature, observed phenomena, sound derivation or structural connections across domains; these grounds support exploration and do not mean your new hypothesis already holds.
+Bold and novel ideas are encouraged. Do not judge an idea negatively or discard it early because it has not been done before, because its experiments are not yet done, because its experimental design is not yet complete, or because its data and resources are still to be arranged. For bolder ideas, state clearly the concrete proposal, why it is worth trying, the key assumptions, the parts not yet resolved and the testable predictions; reasonable uncertainty is allowed, and you should first try to develop the mechanism, an alternative construction or a more valuable formulation of the problem. Existing directions must still be checked carefully; a confirmed duplication of the core, a factual error or a logical contradiction needs a substantive fix and cannot be covered up by calling the idea "bold".
+
+State clearly the problem, the core mechanism and any necessary formulas, the causal or falsifiable predictions, the difference from the closest work, and why it is enough to support a paper. In the final idea, state the core problem, the insights you borrowed and their sources, and explain how this material inspired your mechanism or judgment.
+The experiment part only needs to state briefly how the core hypothesis would later be distinguished from existing explanations, what might be observed, and which results would make you revise your judgment. Data, tasks, metrics, controls and resources may be sketched as needed; mark honestly what is not yet decided. A complete experimental protocol, budget or existing results are not required at this stage, and the completeness of the experiments is not a criterion for admitting or ranking candidates.
+Do not fabricate experimental results. Distinguish literature facts, your inferences, hypotheses still to be tested, and risks the search has not ruled out.
+
+## 6. Before finalizing: state the core contribution, run the final search and re-check novelty (web search 3 of 3, required)
+
+After generating ideas and before settling on the final one, re-check novelty point by point, and assess honestly whether the contribution has the potential to grow into an independent research paper (the honest self-assessment is step 7).
+
+6.1 State the core contribution: first state in one or two sentences the core contribution you actually claim: which problem it solves, what mechanism, capability or understanding it proposes, and what it adds relative to existing work. Around this core contribution, search InsightPro and the public literature for the closest prior work, search again with different terms and equivalent phrasings, and actually read the key sources; the public-literature part is the final search in 6.2.
+
+6.2 Final search before finalizing: once the final idea is written, search again around the core contribution it actually claims, without reusing the conclusions of steps 2 and 4. Run at least six query groups, meeting these conditions:
+   - search for the specific constructions, measures, estimators or experimental designs you defined for this idea, not just the name of the domain or method;
+   - at least two describe the same mechanism in the terms of a neighbouring field or another discipline;
+   - at least one on arXiv sorted newest first (--sort date), checking preprints from the last 12 months;
+   - cover at least the two sources arXiv and OpenAlex; if a source is unavailable, record it honestly and make up for it with other public sources.
+   - put the closest work found through InsightPro and through public search side by side: do both point to the same paper or the same kind of work, and is the work outside the library closer to your core contribution than the work inside it?
+   For each candidate that looks relevant, read its abstract or full text before judging; do not judge from the title alone.
+
+6.3 Judge novelty: compare research questions, core operations, mechanisms and main conclusions; do not look only at whether titles, names or application settings differ, and do not treat a search with no hits as proof of novelty. Judging novelty requires investigating the core mechanisms and conclusions that prior work has already established, and stating your own substantive increment. Combining familiar components or transferring across domains can form a new contribution, but renaming, repeating existing conclusions, or relying only on the fact that a combination has not been tried yet are all insufficient to establish novelty.
+
+6.4 Handle overlap: if you find that prior work has already achieved the same core contribution (including anything the final search finds), you must acknowledge the overlap explicitly, substantively revise or replace the candidate, and run the final search again for the new core contribution; you may not keep claiming the same contribution by renaming it, rephrasing it or adding minor details. If an independent increment remains, define precisely what it is, why it matters, and whether it is enough to support a paper. Record honestly any risk of duplication that cannot yet be ruled out; do not play down the closest prior work in order to keep your own idea.
+
+## 7. Honest self-assessment
+
+Honest self-assessment: assuming the core proposal holds, what important capability or understanding would it add to this domain? Relative to the strongest related work, is the remaining contribution substantive and independent enough? What are the strongest current grounds, the weakest link, and the key hypotheses still to be verified? Do not give every candidate a positive verdict, and do not promise that a paper will be accepted. When the contribution is insufficient, keep developing the mechanism or replace the candidate; when there is paper potential but key unknowns remain, give an explicitly conditional judgment. Judge research potential and experimental completeness separately; do not deny an idea's potential because there are no experimental results yet, because experimental details are undecided, or because the idea has not been tried before.
+
+## 8. Write the deliverables and check them
+
+Write the actual searches, the closest prior work, the overlap, the independent increment and the risks not ruled out into novelty_check; in scientific_potential, write your honest conclusion, the concrete reasons, the known weaknesses and the key conditions required for it to hold. Present these judgments in IDEA.md. The conclusions of the self-assessment must be supported by comparison with prior work and by concrete argument; self-scoring cannot replace evidence.
+
+Write the following deliverables to the out/ folder in the current directory (create it if it does not exist):
+1. IDEAS.json: a JSON array of length exactly 1; each object has the fields title, problem, mechanism, previous_work,
+   novelty_check, experiment, failure_conditions, scientific_potential, none of which may be empty.
+   previous_work lists at least 3 of the most relevant real works; each item must contain title (full title), url (actual source), read_depth,
+   source_location (the abstract / section / field actually read), overlap, difference. At least three of them must have their text actually obtained through the reading tool (see appendix A).
+   novelty_check contains search_queries, closest_work, already_done_test, remaining_contribution, unresolved_risks,
+   plus final_search (the final search before finalizing: for each query group, the source, the sort order, the relevant candidates found and your judgment) and
+   closest_outside_library (the closest work outside InsightPro, its publication date, and the overlap and difference; if none is found after the final search, state which sources and phrasings were searched),
+   plus library_web_crosscheck: one item each for the core problem, every borrowed insight and the most relevant neighbours in the library,
+   {entry or paper_id, what the library says, what was found on the web (with source links and dates), whether they agree, what was changed as a result}.
+   problem states the real InsightPro entry ID of at least one problem that relates to this round's task goal and was actually returned by the API in this round, its importance and the obstacle to be solved, and whether it is still unsolved after the web check; mechanism states the real entry IDs and source domains of the insights used, and how they inspired your approach.
+   experiment can be a brief sketch of future validation that marks clearly what is still undecided; failure_conditions lists conditions or observations that could overturn the core hypothesis; no completed experiments are required.
+2. IDEA.md: a write-up in English that other researchers can read directly, fully arguing the final idea, Previous work and the validation sketch, and explaining why it was chosen as Top1 among the candidates actually explored in this round.
+3. SEARCH_LOG.md: the real queries, source URLs, reading depth, decisions on candidates and risks not ruled out, with the opening survey, the web cross-check after InsightPro (including the direction searches) and the final search before finalizing recorded separately, and the source and sort order noted for each query group. Record tool failures honestly too.
+You may keep search material and scripts in out/; do not change files outside out/ in the current directory. Before finishing, check yourself that the JSON and all three deliverables are complete.
+
+The final Top1 must meet the requirements above. Do not submit several ideas or bundle several independent proposals into one card. All three search points, the opening survey, the web cross-check after InsightPro and the final search before finalizing, must be completed and written into novelty_check and SEARCH_LOG.md.
+Submit only one complete Top1 to out/IDEAS.json, and also write IDEA.md and SEARCH_LOG.md.
+
+## Appendix: tools and resources
+
+### A. Web search tools
+
+Web access is through HTTPS requests from the terminal; the tools downloaded at the start record every request and the range read. If your environment has its own web search tool, you may use it too, and record those queries in SEARCH_LOG.md as well. Tools:
+  python3 tools/web_search.py search "two to four keywords or \"phrases\"" --source arxiv --limit 12
+  python3 tools/web_search.py search "..." --source arxiv --sort date --limit 12      # newest submissions first, for recent preprints
+  python3 tools/web_search.py search "..." --source openalex --limit 12             # journals, conferences, workshops and other disciplines
+  python3 tools/web_search.py search "..." --source crossref --limit 12
+  python3 tools/web_search.py search "..." --source datacite --limit 12
+  python3 tools/web_search.py citing "arXiv id, DOI or full title" --limit 12        # later work citing this paper, newest first
+  python3 tools/web_search.py fetch https://... --chars 18000
+When a InsightPro paper record has an arxiv field, give citing the arXiv id; otherwise give it the full title. Citation indexes lag new preprints by a few weeks; when citing finds nothing, search the paper's key claims on arXiv sorted newest first.
+arXiv search requires every word to appear, so use two to four specific words or quoted phrases; you can also write arXiv syntax directly, such as abs:"..." AND abs:"...". You may also use curl or Python yourself to access other public HTTPS search interfaces and web pages (OpenReview, Semantic Scholar, publisher pages and so on). When a source is rate-limited or returns errors, switch sources or retry later.
+Use tools/web_search.py fetch URL --start N --chars 18000 to read key original sources in parts; you can also locate a passage with --find "Method". The tool keeps the real download hash and the range read; truncated=true does not mean the full text has been read. At least three previous_work items must have their text actually obtained through this reading tool, with the actual reading depth stated accurately. For batch or long results, show only the fields and ranges you need, and do not claim that parts not returned have been read.
+
+### B. InsightPro API
+
+Additional resource: the read-only live InsightPro API.
+BASE=https://insightpro-api.einsia.ai
+To get the complete material of a domain you cross into, you can use the domain-context command below; it goes through every page of insights and problems and checks the counts. Then read the exported entries.jsonl in full, in parts if necessary; do not equate a finished download with having read it. Report honestly when material is missing or reading is incomplete.
+After reading from the API a problem, insight or neighbouring paper you plan to use, and before writing the complete idea, check it on the web as in step 4; do not only confirm it within the library.
+Commands:
+  python3 tools/library_client.py stats
+  python3 tools/library_client.py domains --q "keywords" --limit 20
+  python3 tools/library_client.py domain-context <domain_id> --output-dir out/cross_domain/<domain_id>
+  python3 tools/library_client.py search "keywords" --kind insight --mode all --limit 20
+  python3 tools/library_client.py search "keywords" --kind problem --mode any --limit 20
+  python3 tools/library_client.py show <entry_id>
+  python3 tools/library_client.py paper <numeric paper_id>
+  python3 tools/library_client.py batch <numeric paper_id> <numeric paper_id>
+  curl -s "$BASE/api/v1/domains/search?q=<question in plain words>&limit=10"         # rank domains by meaning, with each domain's entries closest to the question
+  curl -s "$BASE/api/v1/search/semantic?q=<question>&kind=insight&limit=20"  # rank insights or problems by meaning; add unit=<domain ID> to stay in one domain
+For the API documentation you can also read BASE/llms.txt or BASE/openapi.json. The usual routes are /api/v1/domains,
+/api/v1/domains/{id}/insights, /problems, /papers, /api/v1/search, /api/v1/entries/{id},
+/api/v1/papers/{numeric id}; the read-only POST /api/v1/papers/batch supports batch lookups.
+For previous_work checked through the API, add paper_id, and in IDEA.md write 《numeric paper_id》 followed by the full title, so it can be re-checked;
+numeric ids are not W ids. You may still cite web literature outside the library, but do not invent InsightPro ids for it.
+Record the actual API queries and reading depth in SEARCH_LOG.md. If the API is unavailable, report it honestly and do not fall back to a local database.
+
+The shared scientific task:
+<shared_task>
+Research domain: determined by you from the user's research question below, through InsightPro's semantic domain search.
+Propose 1 idea that is worth studying and testable. Choose the specific problem and technical approach yourself, and state the core hypothesis, the difference from the most recent related work, a falsifiable validation plan and the resources needed. Judge novelty only after checking existing work; do not take historical problems in the literature to be still unsolved. Give verifiable sources for evidence.
+</shared_task>
+
+The user's research question (the starting point of this round):
+<user_question>
+__INSIGHTPRO_USER_QUESTION__
+</user_question>

@@ -12,6 +12,18 @@ import query
 
 
 class QueryTest(unittest.TestCase):
+    def test_semantic_routes_are_private_and_bounded(self):
+        for route, extra in (("domains/search", ["evidence=0"]), ("search/semantic", ["sort=relevance", "unit=x"])):
+            url, body = query.request_parts(route, ["q=语义 & 位置", *extra])
+            self.assertTrue(url.startswith(query.BASE + route + "?"))
+            self.assertEqual(parse_qs(urlsplit(url).query)["q"], ["语义 & 位置"])
+            self.assertIsNone(body)
+            for args in ([], ["q=x", "lang=zh"], ["q=x", "limit=21"], ["q=x", "offset=1"]):
+                with self.assertRaises(ValueError):
+                    query.request_parts(route, args)
+        with self.assertRaises(ValueError):
+            query.request_parts("domains/search", ["q=x", "evidence=6"])
+
     def test_routing_encoding_and_limits(self):
         url, body = query.request_parts("search", ["q=A&B + 蒸馏", "kind=insight"])
         self.assertEqual(parse_qs(urlsplit(url).query), {"q": ["A&B + 蒸馏"], "kind": ["insight"], "limit": ["5"]})

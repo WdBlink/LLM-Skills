@@ -17,6 +17,8 @@ ID = r"[A-Za-z0-9_-][A-Za-z0-9_.-]*"
 FILTERS = "q fields mode sort limit offset after"
 ROUTES = {
     "domains": "q limit offset",
+    "domains/search": "q evidence lang limit",
+    "search/semantic": "q kind unit sort lang limit",
     rf"domains/{ID}/(insights|problems)": FILTERS,
     rf"domains/{ID}/papers": "q limit after",
     "search": "q kind unit fields mode sort limit offset",
@@ -44,6 +46,11 @@ def request_parts(route, arguments):
         if not separator or not value or key not in allowed or key in params:
             raise ValueError("查询参数应为该接口支持的、不重复的 key=value。")
         params[key] = value
+    if route in ("domains/search", "search/semantic"):
+        if not params.get("q", "").strip() or len(params["q"]) > 500 or params.get("lang", "en") != "en":
+            raise ValueError("语义检索需要 1 至 500 个字符的 q；本快照只返回英文记录。")
+        if "evidence" in params and not re.fullmatch(r"[0-5]", params["evidence"]):
+            raise ValueError("每个领域 evidence 范围为 0 至 5。")
     if "limit" in allowed:
         limit = params.setdefault("limit", "5")
         if not re.fullmatch(r"[0-9]{1,2}", limit) or not 1 <= int(limit) <= 20:
@@ -64,7 +71,9 @@ def read_token():
     return token
 
 
-def fetch(url, body):
+def fetch(url, body, *, raw=False):
+    if not url.startswith(BASE):
+        raise ValueError("NAS credentials may only be used at the fixed NAS API root.")
     # Feed the header on stdin. Ignore curlrc and proxies, and never follow redirects.
     curl = [
         "/usr/bin/curl", "-q", "-6", "--noproxy", "*", "--proto", "=https",
@@ -89,7 +98,7 @@ def fetch(url, body):
     envelope = json.loads(payload)
     if not isinstance(envelope, dict) or envelope.get("ok") is not True or "data" not in envelope:
         raise ValueError("NAS 返回的 JSON 缺少成功标志或 data。")
-    return envelope
+    return payload if raw else envelope
 
 
 def main():

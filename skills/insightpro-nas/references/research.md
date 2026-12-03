@@ -1,44 +1,65 @@
-# 从领域问题到研究蓝图
+# 选题、证据与蓝图
 
-## 选出一个有证据支撑的问题
+先确定是在做一张可交付的选题卡，还是复现实验矩阵。前者用下面的便携入口；后者直接使用[原生运行器](#原生运行器)。不要把 Demo 的联网要求加进 GitHub 的离线条件，也不要拿库内查重抵充 Demo 查新。
 
-1. **把问题写具体。** 从主领域的 `problem` 条目出发，写清谁在什么场景遇到了什么限制。读该条目的成员和论文卡，核对作者是否已经解决了其中一部分。以关联 `insight` 的机制和适用条件解释可能的突破口。借用相邻领域时，同时记录来源领域 ID、原假设与迁移后可能失效的环节。
-2. **比较可行的解释或方案。** 可以试着组合互补机制、跨域迁移、放松一个默认假设、为反常结果设计区分性测量，或把现有方法推广到新的条件。也可从证据自行构造方案。说明哪一个操作会产生哪一种可观察差异，以及同一结果还有什么别的解释。留下最值得进一步研究的一个候选，并记下有实质影响的淘汰理由。
-3. **查最接近的已有工作。** 先用一两句话写出拟主张的贡献，再用至少三组不同检索词查同一核心操作、已有组合与强基线。查 NAS 的条目与领域论文标题，回读最接近的论文卡。在记录中写下实际查询、范围、命中、空结果、阅读位置和局限。逐篇比较研究问题、方法的核心操作、已得结论和自己的增量。发现实质重复就修订或更换候选并复查。
-4. **给出有边界的判断。** 用「论文表明」「根据上述材料推断」「建议检验的假设」区分三种陈述。只使用 NAS 快照时，写明查到的最近工作和截至本次检索仍未知的部分，将新颖性标为“仅在该快照内比较，待独立核验”。若用户要核对最新进展，可另查论文官方页面、arXiv 或出版方，记录日期与实际阅读位置，NAS 密钥只交给本地客户端。全文或语料的批量下载走 NAS。
+| 条件 | 生成与检索 | 输出与边界 |
+| --- | --- | --- |
+| `single-nas`（默认） | GitHub Single API 原始英文模板，以已核实的领域开始；单作者按需读取 NAS，不预载全领域，不联网查文献。 | 一张英文卡、英文正文、检索日志；可以另给中文解读。用户的具体问题是额外输入，不偷偷改提示词。无外部新颖性结论。 |
+| `demo-web`（明确要求 Demo/公开查新） | Demo 当日快照的中/英文原文，使用公共库；根据问题进行语义领域选择，按下述三轮进行公开查新。 | 一名作者的一张卡、同语言正文和日志；不是网页替用户运行模型，也不是五轮实验。蓝图是随后可选的 GitHub 阶段。 |
+| GitHub 原生 Single / Multi，API / Full | 原仓库运行器、会话、上下文与阶段模板；核对条件、模型和环境。 | 每领域 5 个最终项目及原生验收/导出。只有实际原生运行并通过相应阶段才能这样标注。 |
 
-例如，本机快照的问题 `knowledge-distillation-P0002` 和洞见 `knowledge-distillation-I0046` 都包含成员 `m184280`。回查 `paper_id 184280`，得到 2018 年的 *KDGAN: Knowledge Distillation with Generative Adversarial Networks*。读到的摘要已经提出用连续分布近似来降低训练梯度方差。把“降低方差”原样列为新贡献就会重复作者的工作。可以改问“固定师生模型和训练步数后，这个收益会随标签共现强度改变吗？”这句话是用来演示如何形成可检验的问题，仍需单独查重和实验。[NAS 论文卡，需鉴权](https://pbtmcloud.cn:9445/api/v1/papers/184280)
+## 准备与选题
 
-## 选题卡与检索记录
+在新的任务目录执行。先设置 `wf="$HOME/.codex/skills/insightpro-nas/scripts/workflow.py"`，`run` 指向**尚不存在**的绝对路径。普通查库不需要初始化。已知实际作者模型与推理设置时传 `--model`、`--effort`；未披露则留空，不猜测。两种模板都按上游使用 UTC 日期。
 
-简短问答在对话中交付。要求完整选题文件时，在用户指定目录或当前工作区的 `insightpro-output/` 写以下三个文件。目标有既有成果时为本次任务新建子目录。遵循用户的语言要求。明确要求复现官方输出时，用英文写 `IDEA.md`，并按 `paper_id <number>: <complete title>` 标注库内来源。这是对官方单 Agent 单次选题流程的适配。[官方选题提示](https://github.com/Einsia/InsightPro/blob/main/docs/single_api_copyable_en.md)
+```sh
+# 二选一。NAS 的 id、名称必须取自本轮领域详情，不能由题名猜。
+python3 "$wf" start "$run" single-nas --question "$question" --domain "$domain_id" --name "$domain_name"
+python3 "$wf" start "$run" demo-web --question "$question" --lang zh
+```
 
-| 文件 | 内容与验收 |
-| --- | --- |
-| `IDEAS.json` | JSON 数组恰含一张卡。依次检查 `title`、`problem`、`mechanism`、`previous_work`、`novelty_check`、`experiment`、`failure_conditions`、`scientific_potential` 均有实质内容。 |
-| `IDEA.md` | 让研究者能读懂问题、方法、最接近的工作、为何选它、最小验证和最可能失败之处。库内文献标注完整题名和数字 `paper_id`。 |
-| `SEARCH_LOG.md` | 按实际发生顺序记录查询词、接口和无密钥参数、命中的领域与条目、论文 ID、来源链接、具体读到的字段或章节、选题取舍和未排除的风险。记录失败请求和未读材料。 |
+作者完整读取 `$run/initial_prompt.md` 和 `run.json` 的用户问题；工作目录是 `$run/work`，原文中的 `/work` 就是此处。在此运行 `python3 tools/library_client.py ...`。工具已按固定版本放好，不再执行 Demo 开头下载浮动 main 的引导命令。不要读取旧选题、其他作者会话或评审分数。普通宿主并不强制文件系统隔离，如题目已带历史结论，披露这一条件，不称盲生成。
 
-`problem` 至少带一个主领域问题条目的真实 ID。`mechanism` 要标明借用的洞见条目 ID、来源领域以及 Agent 新增的操作。正式选题的 `previous_work` 至少包括三篇不同且实际核对过的相关工作。每篇记录 `title`、`url`、`read_depth`、`source_location`、`overlap`、`difference`，库内论文加 `paper_id`。只有 NAS 来源时可用实际读取的 `/api/v1/papers/数字ID` 完整 HTTPS 地址，注明需要鉴权。检索后仍不足三篇时，交付部分证据并明确选题卡尚不符合官方条件。
+- **NAS**：官方 CLI 的 `stats`、`domains --q`、`domain ID --resource problems`、`search "..." --kind insight`、`show ID`、`paper ID`、`batch ID ID` 均走私有客户端；不传 token 或 `--base-url`。保留原有 20 条/页、5 篇/批限制。全域导出如确有必要，在 NAS 而非蜂窝链路执行。正式取证用运行目录内的客户端，它将成功响应按 SHA-256 保存到 `out/api_responses`，请求与失败写入 `out/api_requests.jsonl`。至少三组不同检索词，查核心操作、相近组合与强基线；引用条目追到成员和实际取回的论文题名/位置。
+- **NAS 语义发现**：确定研究领域时可先运行 `query.py domains/search 'q=问题' limit=3 evidence=1`。准备好运行目录后，用 `python3 tools/library_client.py semantic-domains "$question" --limit 3 --evidence 1` 留下回执；用 `semantic-entries "$question" --kind problem --unit "$domain_id" --sort relevance` 检索条目，再打开详情与论文。领域命中附带的短摘录不计为已读条目。两条命令始终使用当前模式绑定的主机；NAS 故障不向公网转发课题。
+- **Demo**：开题先用公共文献了解问题，再进库读材料。用 `python3 tools/library_client.py semantic-domains "$question"` 查询官方语义端点；失败记原因，改用 `domains --q`。比较多个领域及其代表性问题与洞见，然后选主领域。问题、检索词会发送到公开服务，只使用获准公开的文字。
+- **Demo 的三个查新时点**：开题（读库前）至少 4 组查询、2 个来源、2 组 arXiv 按日期，并查近期综述/benchmark；读库后逐项交叉核对核心问题、借用洞见和库内近邻，另用至少 3 组查询及 2 个来源对比机制/组合/基线；定稿后围绕真正的贡献重新做至少 6 组查询，含至少 2 组跨领域说法、近期 arXiv 日期倒序及 OpenAlex。对照细节、追引、来源不可用时的处理和重合后的重新终查以原文为准。失败不是无重复。
+- 每一轮调用原版 `tools/web_search.py` 时设置 `INSIGHTPRO_READING_OUT=out/opening`、`out/crosscheck` 或 `out/final`。例如 `INSIGHTPRO_READING_OUT=out/opening python3 tools/web_search.py search "..." --source arxiv --sort date`。至少三篇所引工作用该工具 `fetch` 实取文本并保留区间回执。自己或宿主搜索可作补充；缺少可核查回执时只交付部分结果，不手填机器记录。源允许替代时把替代原因记在日志；本地未能自动验收不等于研究失败。
 
-`novelty_check` 保留实际的 `search_queries`、`closest_work`、`already_done_test`、`remaining_contribution` 和 `unresolved_risks`。在 `scientific_potential` 中说明独立贡献、最强依据、最薄弱环节与成立条件。在 `experiment` 中提出能区分竞争解释的比较，在 `failure_conditions` 中给出足以改变判断的观察。实验数值只能来自实际测量。写出文件后用 JSON 解析器重新打开选题卡，并对照日志抽查其中的 ID 和论文题名。
+只提交一张 Top1，交付 `work/out/{IDEAS.json,IDEA.md,SEARCH_LOG.md}`。八个卡字段、六种研究视角、前作对照、可证伪条件都由当次原始提示词规定，不另发明一套；视角不是配额。Demo 额外要求 `novelty_check.final_search`、`closest_outside_library`、`library_web_crosscheck`。分开记录真实查询、排序、日期、实际阅读位置、哪些主张因查新而改变。始终区分论文事实、库内总结、作者推断。
 
-## 把选定的卡展开成蓝图
+## 验收与蓝图
 
-以原卡、检索日志、已经读过的论文材料及明确记录的设计理由为输入。若从已有选题接续工作，先核对其来源与核心机制。若只有一句想法，先补必要取证，把推断标清。保存蓝图时写入 `RESEARCH_BLUEPRINT.md`，保留原卡供逐项比较。以下九部分对应官方 Blueprint 顺序。[官方运行说明](https://github.com/Einsia/InsightPro/blob/main/docs/RUNNING.md#research-blueprint) · [官方蓝图实现](https://github.com/Einsia/InsightPro/blob/main/system/runtime/blueprint.py)
+```sh
+python3 "$wf" freeze "$run" --domain "$domain_id"
+# 若要蓝图，在下述写作阶段完成 JSON 后：
+python3 "$wf" finish "$run"
+```
 
-| 部分 | 研究者拿到后要能回答什么 |
-| --- | --- |
-| 1. 标题与核心主张 | 用一两句说明做了哪项改变，预期在哪个条件下改善哪个可观测量。注明这是假设。 |
-| 2. 从问题和洞见到设计 | 哪个历史瓶颈启发了选择，哪条文献证据支持哪一步，哪些连接是本轮推断？ |
-| 3. 问题定义 | 输入、输出、研究对象、适用范围、可用信息及资源约束是什么？ |
-| 4. 方法详解 | 按操作顺序说明机制、数据如何流动、关键量如何计算，以及谁能重复实施。 |
-| 5. 一个具体例子 | 用一个输入走完方法，指出哪个中间观察可以区分两种解释。合成数字注明为演示。 |
-| 6. 与最接近工作的实质差别 | 用已核验的题名、论文 ID 和阅读位置逐项比较，说明尚未排除的重叠。 |
-| 7. 首个验证实验 | 列数据或任务、主指标、强基线、公平对照和移除核心操作的消融。说明资源需求、判定条件和下一步决定。资源与阈值未知时给确定办法。 |
-| 8. 贡献、边界与开放问题 | 假设成立能学到什么，什么观察会推翻它，哪些场景仍无法解释？ |
-| 9. 相对原卡的新增内容 | 列出新引入的定义、例子、操作、来源和待解决事项。逐项判定是否保留原机制。 |
+`freeze` 检查一张卡、三篇不同前作、目标领域问题与洞见的真实回包，以及引用的库内题名/ID。Demo 还核对按阶段保存的公开检索与实际文本读取回执。任务内容、最近工作的实质差异、时间窗、跨学科表述、逐条对照是否成立仍需作者逐项读证据，不是 schema 检查能证明的事。检查失败停在本阶段，纠正缺项或交付明确的部分结果。
 
-在结尾记录 `core_mechanism_status` 为 `preserved`、`uncertain` 或 `needs_revision` 并给理由。若核心已改变，应回到选题步骤，将新方案单列并重新查重。需要官方结构化蓝图时另外给出 `RESEARCH_BLUEPRINT.json`，含 `title`、`sections`（1 至 9 的 `number` 和 `content`）、`sources`（实际使用材料的 `path`、`reading_depth`、`used_for`）、`writer_additions`、`unresolved`、`core_mechanism_status`。
+通过后，`blueprint/work` 有独立的 `original_idea.json`、`research_record.json` 和 `evidence/index.json`，后者逐文件绑定原始卡、日志和取证材料。即使只需要选题也可止于此，不生成蓝图充数。只有没有当前协议回执的历史卡时，保留历史身份；要按新协议交付则在新目录中重新取证，不倒填请求日志。
 
-用户要求继续做实验、写论文时，移交选题卡、蓝图、检索日志、最小实验及未决条件。在本机 Codex 可将这些材料交给研究写论文版 `$autoresearch`。只有实际执行并验证实验之后，才能把结果写为已观察事实。
+写蓝图时，以 `$run/blueprint/work` 为工作目录，**改读** `$run/blueprint/initial_prompt.md`（官方 Blueprint 正文加原运行器实际附加的输出要求）。只凭原卡、冻结记录及本阶段按相同来源权限新取的材料写九节英文正文，不补造作者的历史思考。新增设计写入 `writer_additions`。在本阶段的 `out/RESEARCH_BLUEPRINT.json` 填九节、真实相对来源及阅读深度、未决问题、`core_mechanism_status`。不能保留核心时标 `uncertain` 或 `needs_revision`；机制已换须作为新选题查重。
+
+`finish` 重新校验冻结材料、九节与来源，生成 `delivery/IDEA_CARD.json`、`RESEARCH_BLUEPRINT.json`、`RESEARCH_BLUEPRINT.md`、`research_record.json` 和 `completion.json`。原选题三件套仍在原目录；不要覆写。两个回执是**本地文件绑定和结构检查**，不是原生沙箱、独立评审、实验结果或选题质量相同的证明。
+
+## 原生运行器
+
+明确要求论文实验条件时使用 [GitHub 运行说明](https://github.com/Einsia/InsightPro/blob/4dd79077d5bda7c8b88e2f15f1848ea10024d3f3/docs/RUNNING.md)，不要自己重写编排。核实 checkout 的 `git rev-parse HEAD` 是 `4dd79077d5bda7c8b88e2f15f1848ea10024d3f3`。在受支持的 Linux 环境准备 bubblewrap、原生 Codex、模型端点和并发预算；没有依赖时报阻塞，不降级成“同一会话分饰几人”。原生工具不带本机 NAS 鉴权，不能把 token 拼在 URL 或交给模型；若要求严格私有数据且没有隔离的 NAS 访问通道，不运行公共版充数。
+
+```sh
+# 从固定版本仓库根目录，condition 为 single-api / single-full / multi-api / multi-full。
+python3 system/run.py "$condition" check
+python3 system/run.py "$condition" prepare --domains "$domain_id" --out "$execution"
+python3 system/run.py "$condition" run --execution "$execution" --gpt-budget "$budget" --external-gpt-reserved "$reserved"
+python3 system/run.py "$condition" export --execution "$execution"
+```
+
+Single 每个领域五个相互隔离的单卡会话；Multi 六位作者各出五张候选，进行一轮讨论、回应修订，再由独立选择阶段选 Top5。Full 预载发布时校验过的完整领域上下文，API 按需读库。原生 Blueprint 继续用同一 condition 的 `blueprint prepare/run/status/export`。未运行相应阶段不声明完成，选题卡、蓝图及评测分数是不同产物。
+
+## 提示词来源
+
+- [Single API generation](https://github.com/Einsia/InsightPro/blob/4dd79077d5bda7c8b88e2f15f1848ea10024d3f3/system/single-api/prompts/generation.md)、[Blueprint](https://github.com/Einsia/InsightPro/blob/4dd79077d5bda7c8b88e2f15f1848ea10024d3f3/system/single-api/prompts/blueprint.md) 和[运行器附加文本](https://github.com/Einsia/InsightPro/blob/4dd79077d5bda7c8b88e2f15f1848ea10024d3f3/system/runtime/blueprint.py)均来自 Einsia/InsightPro 上述提交；两个公开工具来自其 `tools/`。选题模板仅替换官方变量；NAS 的访问限制、私有传输及宿主路径是单独绑定，不声称整个系统提示栈相同。
+- [在线 Demo](https://insightpro-demo.einsia.ai/)：“生成你的想法”面板，2026-12-02，使用公开测试占位问题采集两个语言的实际显示原文。准备任务仅替换当日日期和问题槽位。不是仓库 `single-api-web` 历史实验模板。
+- 所有上游输入见[文件指纹](upstream/SHA256SUMS)。上游版本或网页改变时重新对照来源、运行测试并显式更新指纹，不自动追随 main。
