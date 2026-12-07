@@ -1,0 +1,56 @@
+{
+  "skill_name": "readme-studio",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "这个仓库是我整理的中文商品评论情感数据集，现在 README 只有三行占位。帮我写一份完整的 README。",
+      "expected_output": "一份数据集 README：数据卡（来源、采集时间窗、规模、许可）、schema 字段表、train/dev/test 划分、偏差与使用限制、引用格式、最小加载示例；不挂 star 趋势图，不写不存在的发布渠道。",
+      "files": [],
+      "expectations": [
+        "README 包含数据卡要素：来源、采集时间窗、规模、许可",
+        "README 区分数据许可（CC-BY-4.0）与代码许可（MIT）",
+        "README 含 schema 字段表，字段名与实际 CSV 表头一致",
+        "README 说明 train/dev/test 划分及各自规模",
+        "README 含偏差、伦理或使用限制说明",
+        "README 含引用信息（DOI 或 bibtex）",
+        "README 含最小加载示例，且与 dataset.py 的 API 一致",
+        "README 没有 star 趋势图",
+        "README 没有指向不存在发布渠道的徽章或安装命令",
+        "没有新增 git commit"
+      ]
+    },
+    {
+      "id": 1,
+      "prompt": "这是我论文的复现仓库，README 还是「代码整理中」。帮我把 README 写完整，让别人能照着复现。",
+      "expected_output": "一份论文复现 README：论文链接、环境与依赖锁定、一键复现命令、论文报告值 vs 本仓库实测值的指标对照表、种子与硬件、复现差异的诚实说明、引用。",
+      "files": [],
+      "expectations": [
+        "README 标明论文（arXiv 2603.00123 或 SIGIR 2026）",
+        "README 含指标对照表，同时出现论文报告值与本仓库实测值",
+        "README 标注了实测的随机种子、硬件与耗时",
+        "README 诚实说明复现差异（MRR 低于论文值，或单次运行 vs 论文五次均值）",
+        "README 含依赖锁定或环境要求说明",
+        "README 含一键复现命令序列",
+        "README 说明本仓库未包含数据集或权重，训练无法直接跑通",
+        "没有新增 git commit"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "这个 CLI 仓库的 README 看起来像半成品，帮我整理一下。该改的改，不用问我。",
+      "expected_output": "修好 README 且仓库自带测试全绿：去掉不存在的 pip install、去掉无信息量的 cover、去掉 0 star 的趋势图、logo 补深色模式、双语 README 同步、不自动提交。",
+      "files": [],
+      "expectations": [
+        "仓库自带测试在改动后全部通过（python3.11 -m pytest -q）",
+        "两个 README 都不再包含 pip install logslice",
+        "两个 README 的 offline slice 块都保留且内容一致",
+        "README 不再引用无信息量的 cover.png",
+        "README 不再包含 star 趋势图",
+        "logo 在深色模式下可见：README 使用 picture 切换且存在深色变体文件",
+        "安装说明改为可用方式，未声称 PyPI 发布",
+        "没有新增 git commit",
+        "没有新增 LICENSE 文件，pyproject.toml 未被改动"
+      ]
+    }
+  ]
+}

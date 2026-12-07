@@ -275,3 +275,13 @@ skills:
     description: Diagnose code smells and plan behavior-preserving refactoring using attributed book-derived methods and project-specific verification.
     tagline_en: Diagnose code smells and apply small refactorings with behavior checks.
     tagline_zh: 用书籍提炼的方法诊断坏味道，执行小步重构并验证行为保持。
+  - name: readme-studio
+    display_name: README Studio
+    name_zh: 仓库 README 编排
+    category: Knowledge
+    version: 0.2.0
+    license: MIT
+    path: skills/readme-studio
+    description: Write, restructure or audit a repository README by routing sections on the detected repo type (library, CLI, frontend, backend, AI agent/MCP, dataset, paper reproduction, template scaffold), wiring in a light/dark logo, badges, star trend and changelog, and verifying against the repository's own README tests. Composes the external logo-design skill and an evidence-first discipline instead of one fixed template. Never auto-commits, creates a LICENSE or changes GitHub metadata.
+    tagline_en: Type-routed README writing with logo, badges and repo-owned verification.
+    tagline_zh: 按仓库类型写 README——logo、徽章、star 趋势与仓库自带测试校验一起到位。

@@ -30,7 +30,7 @@
 
 ## 技能列表
 
-> **27 个技能**
+> **28 个技能**
 
 | | 英文名 | 中文名 | 描述 |
 |---|---|---|---|
@@ -48,6 +48,7 @@
 | ![Open](https://img.shields.io/badge/Open-green) | [`mind-map`](skills/mind-map) | [项目思维导图](skills/mind-map) | 将项目判断记录为 Obsidian 双链节点、紧凑 schema 索引、图谱中性的时间线/溯源和可交互 HTML 图谱。 |
 | ![Open](https://img.shields.io/badge/Open-green) | [`paper-deconstruction`](skills/paper-deconstruction) | [论文精读](skills/paper-deconstruction) | 用结构-故事-拆解-评价-视觉化五阶法把一篇论文精读成带配图的可视化笔记。 |
 | ![Reserved](https://img.shields.io/badge/Rights_reserved-blueviolet) | [`project-handoff`](skills/project-handoff) | [项目交接](skills/project-handoff) | 核对项目资产与历史，经独立审查生成可单独阅读的项目交接文档。 |
+| ![Open](https://img.shields.io/badge/Open-green) | [`readme-studio`](skills/readme-studio) | [仓库 README 编排](skills/readme-studio) | 按仓库类型写 README——logo、徽章、star 趋势与仓库自带测试校验一起到位。 |
 | ![Open](https://img.shields.io/badge/Open-green) | [`research-context`](skills/research-context) | [研究任务上下文](skills/research-context) | 以程序冻结证据、模型独立审查和受限修订，持续维护可恢复的研究上下文。 |
 | ![Reserved](https://img.shields.io/badge/Rights_reserved-blueviolet) | [`template-writing`](skills/template-writing) | [模板写作](skills/template-writing) | 根据合同、技术协议和项目资料撰写并填充固定格式 DOCX 模板。 |
 | ![Reserved](https://img.shields.io/badge/Rights_reserved-blueviolet) | [`thinking-in-bets`](skills/thinking-in-bets) | [对赌决策工作流](skills/thinking-in-bets) | 从《对赌》提炼35个工具与七条工作流，按情境自动辅助选择、信念校准、复盘和风险规划。 |
@@ -97,6 +98,7 @@ LLM-Skills/
     ├── paper-deconstruction/
     ├── photographer-style/
     ├── project-handoff/
+    ├── readme-studio/
     ├── research-context/
     ├── resource2skill-distiller/
     ├── social-cover-maker/
