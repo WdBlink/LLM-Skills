@@ -1,0 +1,6 @@
+{
+  "name": "tradingagents",
+  "version": "0.2.0",
+  "description": "手动选择或自动路由投研质询、投委会评审和历史复盘。只使用提供的合成或公开证据。",
+  "author": {"name": "LLM-Skills"}
+}
