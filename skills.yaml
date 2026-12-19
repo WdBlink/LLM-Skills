@@ -4,12 +4,12 @@ skills:
     display_name: Good Benchmarks
     name_zh: Benchmark 设计与审计
     category: Knowledge
-    version: 0.3.0
+    version: 0.4.0
     license: MIT
     path: skills/good-benchmarks
-    description: Search and reuse existing benchmarks, build only the required gaps, and verify evaluation data, executable scoring, reproducible scores and method discrimination before completion.
-    tagline_en: Reuse existing benchmarks, then verify data, runnable scoring, scores and method discrimination.
-    tagline_zh: 先检索复用现有评测，再验收数据、脚本、得分与方法区分度，未达标返回修复。
+    description: Search and reuse existing benchmarks, pre-freeze with blind solving and adversarial C3 calibration, separate construct fixes from meta-selection tuning, and verify data, runnable scoring, scores and method discrimination before completion.
+    tagline_en: Reuse existing benchmarks, harden with blind-solve and adversarial C3 checks, then verify data, scoring and discrimination.
+    tagline_zh: 先检索复用，再以盲做核对、C3 对抗校准与四项结果验收落地可信评测，区分机制修补与元过拟合。
   - name: thinking-in-bets
     display_name: Thinking in Bets
     name_zh: 对赌决策工作流
