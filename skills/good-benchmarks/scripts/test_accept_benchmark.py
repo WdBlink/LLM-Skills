@@ -288,6 +288,114 @@ class AcceptanceChecks(unittest.TestCase):
         report = self.failed("scores", "project validator")
         self.assertEqual(report["executions"], [])
 
+    def test_missing_calibration_is_explicitly_not_declared_and_compatible(self):
+        report = accept(self.contract)
+        self.assertEqual(report["status"], "execution_checks_passed")
+        self.assertEqual(report["calibration"]["status"], "not_declared")
+        self.assertEqual(report["calibration"]["runs"], [])
+
+    def test_registered_calibration_and_adversarial_suites_pass(self):
+        self.write("cal_ok.py", "print('ok')\n")
+        self.write("cal_adv.py", "print('adversarial ok')\n")
+        self.config["calibration"] = [
+            {"id": "bi", "kind": "bidirectional", "script": "cal_ok.py",
+             "argv": [sys.executable, "{script}"]},
+            {"id": "c3", "kind": "adversarial", "script": "cal_adv.py",
+             "argv": [sys.executable, "{script}"]},
+        ]
+        self.freeze()
+        report = accept(self.contract)
+        self.assertEqual(report["status"], "execution_checks_passed")
+        self.assertEqual(report["calibration"]["status"], "pass")
+        self.assertEqual(report["calibration"]["suites"], 2)
+        self.assertEqual(report["calibration"]["kinds"], ["adversarial", "bidirectional"])
+        self.assertEqual(len(report["calibration"]["runs"]), 2)
+
+    def test_failing_calibration_blocks_execution_and_reports_needs_work(self):
+        self.write("cal_fail.py", "import sys; sys.exit('c3 loophole')\n")
+        self.config["calibration"] = [
+            {"id": "c3", "kind": "adversarial", "script": "cal_fail.py",
+             "argv": [sys.executable, "{script}"]},
+        ]
+        self.freeze()
+        report = accept(self.contract)
+        self.assertEqual(report["status"], "needs_work")
+        self.assertEqual(report["calibration"]["status"], "fail")
+        self.assertIn("failed", report["calibration"]["error"])
+        self.assertEqual(report["checks"]["execution"]["status"], "not_run")
+        self.assertEqual(report["executions"], [])
+
+    def test_calibration_rejects_bad_schema_unregistered_and_mutation(self):
+        self.write("cal_mut.py", "from pathlib import Path\nPath('task-0.json').write_text('{}')\n")
+        self.config["calibration"] = [
+            {"id": "mut", "kind": "adversarial", "script": "cal_mut.py",
+             "argv": [sys.executable, "{script}"]},
+        ]
+        self.freeze()
+        report = accept(self.contract)
+        self.assertEqual(report["status"], "needs_work")
+        self.assertEqual(report["calibration"]["status"], "fail")
+        self.assertIn("changed during calibration", report["calibration"]["error"])
+        self.assertEqual(report["executions"], [])
+
+        # Restore task-0.json and verify contract-level rejections before any suite runs
+        self.write("task-0.json", {"x": 1, "answer": 2})
+        self.write("cal_ok.py", "print('ok')\n")
+        for bad_cal, fragment in [
+            (None, "nonempty list"),
+            ([], "nonempty list"),
+            ([{"id": "a", "kind": "invented", "script": "cal_ok.py", "argv": [sys.executable, "{script}"]}], "kind must be"),
+            ([{"id": "a", "kind": "adversarial", "script": "unregistered.py", "argv": [sys.executable, "{script}"]}], "unregistered artifact"),
+            ([{"id": "a", "kind": "adversarial", "script": "cal_ok.py", "argv": [sys.executable, "-V"]}], "must consume {script}"),
+            ([{"id": "a", "kind": "adversarial", "script": "cal_ok.py", "argv": [sys.executable, "{script}"]},
+              {"id": "a", "kind": "smoke", "script": "cal_ok.py", "argv": [sys.executable, "{script}"]}], "duplicate calibration id"),
+            ([{"id": "a", "kind": "adversarial", "script": "cal_mut.py", "argv": [sys.executable, "{script}"]},
+              {"id": "b", "kind": "smoke", "script": "cal_ok.py", "argv": [sys.executable, "{script}", "{dataset}"]}], "invalid calibration argv"),
+            ([{"id": "a", "kind": "adversarial", "script": "cal_ok.py", "argv": [sys.executable, "{script}"], "timeout_seconds": 0}], "timeout_seconds"),
+        ]:
+            self.config["calibration"] = bad_cal
+            self.freeze()
+            report = accept(self.contract)
+            self.assertEqual(report["status"], "needs_work")
+            self.assertEqual(report["calibration"]["status"], "fail")
+            self.assertIn(fragment, report["calibration"]["error"])
+            self.assertIn("Fix calibration", report["calibration"]["next_action"])
+            self.assertEqual(report["calibration"]["runs"], [])
+            # Verify bad placeholder in suite #2 prevented suite #1 (cal_mut.py) from running
+            self.assertEqual(json.loads((self.root / "task-0.json").read_text())["x"], 1)
+
+        # Invalid later stage leaves declared calibration as not_run (not not_declared)
+        self.config["calibration"] = [
+            {"id": "a", "kind": "adversarial", "script": "cal_ok.py", "argv": [sys.executable, "{script}"]},
+        ]
+        self.config["metrics"][0]["aggregation"] = "invented"
+        self.freeze()
+        report = accept(self.contract)
+        self.assertEqual(report["checks"]["scores"]["status"], "fail")
+        self.assertEqual(report["calibration"]["status"], "not_run")
+
+    def test_calibration_timeout_oserror_and_cli_exit_code(self):
+        self.write("cal_slow.py", "import time; time.sleep(1)\n")
+        self.config["calibration"] = [
+            {"id": "slow", "kind": "adversarial", "script": "cal_slow.py",
+             "argv": [sys.executable, "{script}"], "timeout_seconds": 0.05},
+        ]
+        self.freeze()
+        res = self.cli()
+        self.assertEqual(res.returncode, 1)
+        report = json.loads(res.stdout)
+        self.assertEqual(report["calibration"]["status"], "fail")
+        self.assertTrue(report["calibration"]["runs"][0]["timed_out"])
+
+        self.config["calibration"] = [
+            {"id": "missing_bin", "kind": "smoke", "script": "cal_slow.py",
+             "argv": ["definitely_nonexistent_binary_xyz", "{script}"]},
+        ]
+        self.freeze()
+        report = accept(self.contract)
+        self.assertEqual(report["calibration"]["status"], "fail")
+        self.assertIsNone(report["calibration"]["runs"][0]["returncode"])
+
 
 if __name__ == "__main__":
     unittest.main()

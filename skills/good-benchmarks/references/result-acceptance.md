@@ -55,6 +55,9 @@
   "scorer": "score.py",
   "score_argv": ["python3", "{scorer}", "--dataset", "{dataset}", "--predictions", "{predictions}"],
   "timeout_seconds": 60,
+  "calibration": [
+    {"id": "adversarial-c3", "kind": "adversarial", "script": "calibration/test_adversarial.py", "argv": ["python3", "-I", "-B", "{script}"]}
+  ],
   "metrics": [
     {"id": "success", "score_basis": "任务契约中的目标与保留条件", "aggregation": "mean", "direction": "higher", "min": 0, "max": 1}
   ],
@@ -74,7 +77,7 @@
 }
 ```
 
-这里的数量、超时和分差只展示格式，不是默认门槛。`min/max` 是可选的逐单位分数边界；方向为 `higher/lower`。`min_gap` 必须为正，按聚合后的主要指标尺度解释，所有主要方法对均须达到；`unit_tie_tolerance` 按该指标的逐单位尺度解释。其他指标仍报告观察值，但不自动代替主要指标。`require_separation: false` 只适用于事先约定的非排名用途，仍需两种方法的实测和明确理由，不表示已经具备排名区分能力。
+这里的数量、超时和分差只展示格式，不是默认门槛。`calibration` 是可选字段（向后兼容旧版 `schema_version: 1` 合同）：声明时须登记已注册的校验脚本（`kind` 取 `bidirectional / adversarial / smoke`，`argv` 含 `{script}`、可选 `{root}` 及每套件独立的 `timeout_seconds`），`accept_benchmark.py` 会在执行正式方法评分前先校验全部参数模板、运行校准套件并核验冻结产物未被篡改，任一失败即返回 `needs_work`；未声明时脚本仍可运行 A1–A4，但会在报告顶层显式输出 `"calibration": {"status": "not_declared"}`，不把缺少对抗/双向校准静默当成通过。注意：`calibration` 在本机非沙箱环境运行且程序仅核验退出码为 `0`，`kind` 属于自述标签，审阅者仍须检查脚本中的实际断言内容，避免空壳脚本冒充对抗测试。`min/max` 是可选的逐单位分数边界；方向为 `higher/lower`。`min_gap` 必须为正，按聚合后的主要指标尺度解释，所有主要方法对均须达到；`unit_tie_tolerance` 按该指标的逐单位尺度解释。其他指标仍报告观察值，但不自动代替主要指标。`require_separation: false` 只适用于事先约定的非排名用途，仍需两种方法的实测和明确理由，不表示已经具备排名区分能力。
 
 `instances.jsonl` 每行只需为原数据建立索引，不要求转换原始任务格式：
 

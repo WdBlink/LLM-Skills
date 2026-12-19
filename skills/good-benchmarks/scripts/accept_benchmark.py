@@ -22,6 +22,7 @@ CHECKS = {
     "scores": "Fix score coverage, numeric values or the declared aggregation.",
     "discrimination": "Complete the comparison or investigate insufficient separation.",
 }
+CALIBRATION_KINDS = ("bidirectional", "adversarial", "smoke")
 
 
 def require(condition, message):
@@ -114,6 +115,60 @@ def load_metrics(config):
         if "min" in metric and "max" in metric:
             require(metric["min"] < metric["max"], f"{metric_id}: min must be below max")
     return metrics
+
+
+def load_calibration(config, root, hashes, default_timeout):
+    if "calibration" not in config:
+        return []
+    suites = config["calibration"]
+    require(isinstance(suites, list) and suites, "calibration must be a nonempty list when declared")
+    seen = set()
+    loaded = []
+    for item in suites:
+        require(isinstance(item, dict) and nonempty(item.get("id")), "calibration suite needs an id")
+        suite_id = item["id"]
+        require(suite_id not in seen, f"duplicate calibration id: {suite_id}")
+        seen.add(suite_id)
+        kind = item.get("kind")
+        require(kind in CALIBRATION_KINDS, f"{suite_id}: kind must be one of {CALIBRATION_KINDS}")
+        script = registered_file(root, hashes, item.get("script"))
+        template = item.get("argv")
+        require(isinstance(template, list) and template and all(nonempty(p) for p in template),
+                f"{suite_id}: argv must be a nonempty argument array")
+        require(any("{script}" in part for part in template),
+                f"{suite_id}: argv must consume {{script}}")
+        values = {"root": str(root), "script": str(script)}
+        try:
+            argv = [part.format_map(values) for part in template]
+        except (KeyError, ValueError, AttributeError, IndexError) as exc:
+            raise ValueError(f"{suite_id}: invalid calibration argv placeholder: {exc}") from exc
+        timeout = number(item.get("timeout_seconds", default_timeout), f"{suite_id}.timeout_seconds")
+        require(timeout > 0, f"{suite_id}: timeout_seconds must be positive")
+        loaded.append({"id": suite_id, "kind": kind, "argv": argv, "timeout_seconds": timeout})
+    return loaded
+
+
+def run_calibration(suites, root):
+    runs = []
+    for item in suites:
+        run = {"id": item["id"], "kind": item["kind"], "argv": item["argv"], "cwd": str(root),
+               "returncode": None, "timed_out": False, "stdout": "", "stderr": ""}
+        started = time.monotonic()
+        try:
+            completed = subprocess.run(item["argv"], cwd=root, capture_output=True, text=True,
+                                       encoding="utf-8", errors="replace",
+                                       timeout=item["timeout_seconds"], check=False)
+            run.update(returncode=completed.returncode, stdout=completed.stdout,
+                       stderr=completed.stderr)
+        except subprocess.TimeoutExpired as exc:
+            def text_output(value):
+                return value.decode("utf-8", errors="replace") if isinstance(value, bytes) else value or ""
+            run.update(timed_out=True, stdout=text_output(exc.stdout), stderr=text_output(exc.stderr))
+        except OSError as exc:
+            run["stderr"] = str(exc)
+        run["elapsed_seconds"] = time.monotonic() - started
+        runs.append(run)
+    return runs
 
 
 def execute(config, root, hashes, dataset, methods):
@@ -261,8 +316,16 @@ def compare(criterion, units, metrics, by_method, summary):
 
 
 def accept(contract, root=None):
-    report = {"status": "needs_work", "scope": "four_execution_checks",
-              "semantic_validity": "not_assessed", "checks": {}, "executions": []}
+    report = {
+        "status": "needs_work", "scope": "four_execution_checks",
+        "semantic_validity": "not_assessed",
+        "calibration": {
+            "status": "not_declared",
+            "next_action": "Declare registered bidirectional/adversarial calibration suites to verify scorer invariants.",
+            "runs": [],
+        },
+        "checks": {}, "executions": [],
+    }
     for key, action in CHECKS.items():
         report["checks"][key] = {"status": "not_run", "next_action": action}
     stage = "dataset"
@@ -293,11 +356,36 @@ def accept(contract, root=None):
                                        manifest=str(dataset), next_action=None)
         stage = "execution"
         methods = load_methods(config, root, hashes)
-        # Check the entire score/comparison contract before running external code.
+        default_timeout = number(config.get("timeout_seconds", 60), "timeout_seconds")
+        require(default_timeout > 0, "timeout_seconds must be positive")
+        # Check the entire calibration/score/comparison contract before running external code.
+        if "calibration" in config:
+            stage = "calibration"
+            report["calibration"] = {
+                "status": "not_run",
+                "next_action": "Fix calibration contract or failing calibration suites and rerun acceptance.",
+                "runs": [],
+            }
+            calibrations = load_calibration(config, root, hashes, default_timeout)
+            report["calibration"].update(
+                suites=len(calibrations), kinds=sorted({c["kind"] for c in calibrations})
+            )
+        else:
+            calibrations = []
         stage = "scores"
         metrics = load_metrics(config)
         stage = "discrimination"
         criterion = load_criterion(config, metrics, {method["id"] for method in methods})
+        if calibrations:
+            stage = "calibration"
+            cal_runs = run_calibration(calibrations, root)
+            report["calibration"]["runs"] = cal_runs
+            require(sha256_file(registration) == before
+                    and verify(registration, root)["status"] == "artifacts_verified",
+                    "registered inputs changed during calibration; invalidate these results")
+            require(all(run["returncode"] == 0 and not run["timed_out"] for run in cal_runs),
+                    "one or more calibration suites failed; see calibration.runs")
+            report["calibration"].update(status="pass", next_action=None)
         stage = "execution"
         runs = execute(config, root, hashes, dataset, methods)
         report["executions"] = runs
@@ -319,7 +407,10 @@ def accept(contract, root=None):
         report["checks"][stage].update(status="pass", next_action=None)
         report["status"] = "execution_checks_passed"
     except (OSError, ValueError, RuntimeError, OverflowError) as exc:
-        report["checks"][stage].update(status="fail", error=str(exc))
+        if stage == "calibration":
+            report["calibration"].update(status="fail", error=str(exc))
+        else:
+            report["checks"][stage].update(status="fail", error=str(exc))
     return report
 
 
